@@ -7,7 +7,7 @@
 // Wird von scripts/pages-bauen.js vor app.js/woerter.js/uebungen.js eingebunden.
 import { woerter, NIVEAUS, THEMEN as GRUNDTHEMEN } from "./backend/woerter.js";
 import { woerterExtra } from "./backend/woerter-extra.js";
-import { bewerte, aktualisiereBox, waehleTestwoerter, fragetyp, baueFrage, erwarteteAntwort } from "./backend/lernlogik.js";
+import { bewerte, aktualisiereBox, waehleTestwoerter, fragetyp, baueFrage, erwarteteAntwort, exportiere } from "./backend/lernlogik.js";
 
 const THEMEN = [...new Set([...GRUNDTHEMEN, ...Object.keys(woerterExtra)])];
 const PRO_RUNDE = 3;
@@ -192,12 +192,13 @@ function beantworte(methode, pfad, suche, koerper) {
   // Ab hier nur angemeldet
   const benutzer = angemeldeterBenutzer();
   const istGeschuetzt =
-    (methode === "GET" && pfad === "/api/ich") ||
+    (methode === "GET" && (pfad === "/api/ich" || pfad === "/api/export")) ||
     (methode === "POST" && (pfad === "/api/woerter" || pfad === "/api/test/start" || /^\/api\/test\/[^/]+\/antwort$/.test(pfad)));
   if (!istGeschuetzt) return fehler(404, "Pfad nicht gefunden");
   if (!benutzer) return fehler(401, "Bitte zuerst anmelden.");
 
   if (pfad === "/api/ich") return json(200, profil(benutzer));
+  if (pfad === "/api/export") return json(200, exportiere(benutzer));
   if (pfad === "/api/woerter") return neueWoerter(benutzer, koerper);
   if (pfad === "/api/test/start") return testStarten(benutzer, koerper);
   const testId = decodeURIComponent(pfad.split("/")[3]);

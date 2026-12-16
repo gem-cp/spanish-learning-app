@@ -12,7 +12,7 @@ import { woerterExtra } from "./woerter-extra.js";
 // Themen aus woerter.js plus die nur für server2 (z. B. Begrüßungen, Verabschiedungen)
 const THEMEN = [...new Set([...GRUNDTHEMEN, ...Object.keys(woerterExtra)])];
 import { hole, holeOderLegeAn, sichern } from "./speicher.js";
-import { bewerte, aktualisiereBox, waehleTestwoerter, fragetyp, baueFrage, erwarteteAntwort } from "./lernlogik.js";
+import { bewerte, aktualisiereBox, waehleTestwoerter, fragetyp, baueFrage, erwarteteAntwort, exportiere } from "./lernlogik.js";
 
 const app = express();
 const PORT = process.env.PORT ?? 3001; // z. B. PORT=3002 für einen zweiten Testserver
@@ -101,6 +101,11 @@ app.post("/api/logout", (req, res) => {
 
 app.get("/api/ich", angemeldet, (req, res) => {
   res.json(profil(req.benutzer));
+});
+
+// Ganzer Fortschritt als Sicherung (z. B. für den Umzug in die Free Language Learning App)
+app.get("/api/export", angemeldet, (req, res) => {
+  res.json(exportiere(req.benutzer));
 });
 
 // Prüft Niveau und Thema; gibt eine Fehlermeldung zurück oder null, wenn alles passt

@@ -136,3 +136,22 @@ export function erwarteteAntwort(typ, wort) {
   const teile = ohneKlammern.split(trenner).filter(Boolean);
   return [...new Set([ohneKlammern, ...teile])];
 }
+
+// --- Export des Fortschritts (Datensicherung, Umzug in eine andere App) ---
+// Gleicher Aufbau wie die Cheerio!-Sicherung, nur mit "spanisch" statt "englisch".
+// Nur bekannte Felder: Tests und interne Ids bleiben draußen.
+export const EXPORT_FORMAT = "vamos-fortschritt";
+const WORT_FELDER = ["spanisch", "deutsch", "thema", "niveau", "box", "gezeigt", "richtig", "falsch",
+  "hinzugefuegt", "zuletzt", "geuebt", "letztesErgebnis"];
+
+export function exportiere(benutzer, jetzt = new Date()) {
+  return {
+    format: EXPORT_FORMAT,
+    version: 1,
+    exportiert: jetzt.toISOString(),
+    name: benutzer.name,
+    niveau: benutzer.niveau,
+    woerter: (benutzer.woerter ?? []).map((wort) =>
+      Object.fromEntries(WORT_FELDER.filter((feld) => wort[feld] !== undefined).map((feld) => [feld, wort[feld]]))),
+  };
+}

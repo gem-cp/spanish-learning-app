@@ -9,6 +9,7 @@ import {
   fragetyp,
   baueFrage,
   erwarteteAntwort,
+  exportiere,
 } from "./lernlogik.js";
 
 describe("normalisiere", () => {
@@ -154,5 +155,22 @@ describe("Fragetypen", () => {
     assert.deepEqual(erwarteteAntwort("schreiben", wort), ["la mesa"]);
     // Spanisch mit Komma bleibt ein Ausdruck: „¿qué pasa“ allein reicht nicht
     assert.deepEqual(erwarteteAntwort("schreiben", { spanisch: "¿qué pasa, tío?" }), ["¿qué pasa, tío?"]);
+  });
+});
+
+describe("exportiere", () => {
+  test("liefert Format, Version und nur bekannte Wortfelder", () => {
+    const benutzer = {
+      id: "carl", name: "Carl", niveau: "A2", tests: [{ id: "t1" }],
+      woerter: [{ id: "x", spanisch: "hola", deutsch: "hallo", thema: "begruessung", niveau: "A1", box: 2, gezeigt: 3, richtig: 2, falsch: 0, geheim: 1 }],
+    };
+    const daten = exportiere(benutzer, new Date("2026-12-16T10:00:00Z"));
+    assert.equal(daten.format, "vamos-fortschritt");
+    assert.equal(daten.version, 1);
+    assert.equal(daten.exportiert, "2026-12-16T10:00:00.000Z");
+    assert.equal(daten.name, "Carl");
+    assert.equal(daten.niveau, "A2");
+    assert.equal(daten.tests, undefined);
+    assert.deepEqual(daten.woerter, [{ spanisch: "hola", deutsch: "hallo", thema: "begruessung", niveau: "A1", box: 2, gezeigt: 3, richtig: 2, falsch: 0 }]);
   });
 });

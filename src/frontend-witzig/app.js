@@ -157,6 +157,25 @@ async function abmelden() {
   zeigeAnmeldung();
 }
 
+// --- GET /api/export: Fortschritt als Datei herunterladen ---
+async function sichereFortschritt() {
+  try {
+    const antwort = await fetch("/api/export");
+    const daten = await antwort.json();
+    if (!antwort.ok) return zeigeFehler(`¡Ay, caramba! ${daten.fehler ?? `Fehler ${antwort.status}`}`);
+    const datei = new Blob([JSON.stringify(daten, null, 2)], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(datei);
+    link.download = `vamos-fortschritt-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    meldung.className = "meldung";
+    meldung.textContent = `💾 ¡Listo! ${daten.woerter.length} Wörter gesichert.`;
+  } catch {
+    zeigeFehler("Der Server macht wohl Siesta. Läuft er? (npm run start2)");
+  }
+}
+
 // --- POST /api/woerter (nur angemeldet; das Niveau kommt aus dem Profil) ---
 async function holeWoerter(event) {
   event.preventDefault();
@@ -494,6 +513,7 @@ function zeigeFehler(text) {
 formular.addEventListener("submit", holeWoerter);
 anmeldung.addEventListener("submit", anmelden);
 document.getElementById("abmelden").addEventListener("click", abmelden);
+document.getElementById("sichern").addEventListener("click", sichereFortschritt);
 pruefeServer();
 ladeAuswahl();
 pruefeAnmeldung();

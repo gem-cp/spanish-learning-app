@@ -179,6 +179,7 @@ legend {
   margin: 32px 0 -8px;
 }
 .begruessung p { margin: 0; font-size: 24px; }
+.konto-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; }
 .begruessung small { display: block; font-size: 15px; color: var(--leise); }
 
 /* ---------- Sprechtempo (Schieberegler) ---------- */
